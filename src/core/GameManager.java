@@ -155,6 +155,7 @@ public class GameManager {
 
         while (it.hasNext()) {
             Bomb b = it.next();
+            b.animationTimer += dt;
 
             b.timer -= dt;
 

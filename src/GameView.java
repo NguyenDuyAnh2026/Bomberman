@@ -138,15 +138,22 @@ public class GameView extends Canvas {
         // ================= VẼ BOM =================
 
         for (Bomb b : game.getBombs()) {
+
+            double scale = b.getPulseScale();
+
+            double size = t * scale;
+
+            double x = b.col * t + (t - size) / 2;
+            double y = b.row * t + (t - size) / 2;
+
             g.drawImage(
-                    Bomb.IMAGE,
-                    b.col * t,
-                    b.row * t,
-                    t,
-                    t
+                    b.getCurrentFrame(),
+                    x,
+                    y,
+                    size,
+                    size
             );
         }
-
         // ================= VẼ FLAMES =================
 
         for (GameManager.Flame f : game.getFlames()) {
