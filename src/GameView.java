@@ -1,7 +1,5 @@
-
 import core.GameManager;
 import core.GameState;
-import entities.ChasingEnemy;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -18,10 +16,6 @@ public class GameView extends Canvas {
     private final GameManager game;
     private final GraphicsContext g;
 
-    private final Image floorImage = new Image(
-            GameView.class.getResourceAsStream("/images/floor04.png")
-    );
-
     // ================= ICON HUD =================
 
     private final Image heartIcon =
@@ -36,7 +30,7 @@ public class GameView extends Canvas {
     private final Image enemyIcon =
             loadIcon("/images/quai.png");
 
-    // Load ảnh an toàn, tránh crash nếu ảnh không tồn tại
+    // Load ảnh an toàn
     private Image loadIcon(String path) {
         var stream = getClass().getResourceAsStream(path);
 
@@ -73,7 +67,6 @@ public class GameView extends Canvas {
         // ================= VẼ MAP =================
 
         for (int r = 0; r < map.rows(); r++) {
-
             for (int c = 0; c < map.cols(); c++) {
 
                 double x = c * t;
@@ -81,7 +74,6 @@ public class GameView extends Canvas {
 
                 char tile = map.get(c, r);
 
-                // Vẽ nền đất
                 if (tile == '.') {
                     g.drawImage(
                             map.getGroundImage(c, r),
@@ -89,7 +81,6 @@ public class GameView extends Canvas {
                     );
                 }
 
-                // Vẽ Wall
                 if (tile == '#') {
                     g.drawImage(
                             map.getWallImage(c, r),
@@ -97,7 +88,6 @@ public class GameView extends Canvas {
                     );
                 }
 
-                // Vẽ Brick
                 if (tile == 'B') {
                     g.drawImage(
                             Brick.IMAGE,
@@ -105,9 +95,7 @@ public class GameView extends Canvas {
                     );
                 }
 
-                // Vẽ Portal
                 if (tile == 'O') {
-
                     if (game.getEnemies().isEmpty()) {
                         g.drawImage(
                                 Portal.OPEN_IMAGE,
@@ -168,23 +156,13 @@ public class GameView extends Canvas {
 
         for (Enemy e : game.getEnemies()) {
 
-            if (e instanceof ChasingEnemy) {
-                g.drawImage(
-                        ChasingEnemy.IMAGE,
-                        e.x * t,
-                        e.y * t,
-                        t,
-                        t
-                );
-            } else {
-                g.drawImage(
-                        Enemy.IMAGE,
-                        e.x * t,
-                        e.y * t,
-                        t,
-                        t
-                );
-            }
+            g.drawImage(
+                    e.getCurrentImage(),
+                    e.x * t,
+                    e.y * t,
+                    t,
+                    t
+            );
         }
 
         // ================= VẼ PLAYER =================
@@ -206,16 +184,9 @@ public class GameView extends Canvas {
 
         double hudY = map.pixelHeight();
 
-        // HUD background
         g.setFill(Color.web("#0F172A"));
-        g.fillRect(
-                0,
-                hudY,
-                getWidth(),
-                42
-        );
+        g.fillRect(0, hudY, getWidth(), 42);
 
-        // Font chính
         g.setFont(Font.font("Arial", 17));
         g.setFill(Color.WHITE);
 
@@ -224,10 +195,8 @@ public class GameView extends Canvas {
         if (heartIcon != null) {
             g.drawImage(
                     heartIcon,
-                    12,
-                    hudY + 8,
-                    25,
-                    25
+                    12, hudY + 8,
+                    25, 25
             );
         } else {
             g.fillText("♥", 12, hudY + 27);
@@ -235,8 +204,7 @@ public class GameView extends Canvas {
 
         g.fillText(
                 "× " + game.getPlayer().lives,
-                42,
-                hudY + 27
+                42, hudY + 27
         );
 
         // ---------- BOMBS ----------
@@ -244,10 +212,8 @@ public class GameView extends Canvas {
         if (bombIcon != null) {
             g.drawImage(
                     bombIcon,
-                    105,
-                    hudY + 8,
-                    25,
-                    25
+                    105, hudY + 8,
+                    25, 25
             );
         } else {
             g.fillText("B", 105, hudY + 27);
@@ -255,8 +221,7 @@ public class GameView extends Canvas {
 
         g.fillText(
                 "× " + game.getPlayer().maxBombs,
-                135,
-                hudY + 27
+                135, hudY + 27
         );
 
         // ---------- FLAME RANGE ----------
@@ -264,10 +229,8 @@ public class GameView extends Canvas {
         if (flameIcon != null) {
             g.drawImage(
                     flameIcon,
-                    205,
-                    hudY + 8,
-                    25,
-                    25
+                    205, hudY + 8,
+                    25, 25
             );
         } else {
             g.fillText("F", 205, hudY + 27);
@@ -275,8 +238,7 @@ public class GameView extends Canvas {
 
         g.fillText(
                 "× " + game.getPlayer().flameRange,
-                235,
-                hudY + 27
+                235, hudY + 27
         );
 
         // ---------- ENEMIES ----------
@@ -284,10 +246,8 @@ public class GameView extends Canvas {
         if (enemyIcon != null) {
             g.drawImage(
                     enemyIcon,
-                    305,
-                    hudY + 8,
-                    25,
-                    25
+                    305, hudY + 8,
+                    25, 25
             );
         } else {
             g.fillText("E", 305, hudY + 27);
@@ -295,8 +255,7 @@ public class GameView extends Canvas {
 
         g.fillText(
                 "× " + game.getEnemies().size(),
-                335,
-                hudY + 27
+                335, hudY + 27
         );
 
         // ---------- CONTROLS ----------
@@ -306,8 +265,7 @@ public class GameView extends Canvas {
 
         g.fillText(
                 "[P] Pause   [R] Restart",
-                420,
-                hudY + 27
+                420, hudY + 27
         );
 
         // ================= PAUSE SCREEN =================
@@ -315,12 +273,9 @@ public class GameView extends Canvas {
         if (game.getState() == GameState.PAUSED) {
 
             g.setFill(Color.rgb(0, 0, 0, 0.6));
-
             g.fillRect(
-                    0,
-                    0,
-                    getWidth(),
-                    getHeight()
+                    0, 0,
+                    getWidth(), getHeight()
             );
 
             g.setFill(Color.WHITE);
