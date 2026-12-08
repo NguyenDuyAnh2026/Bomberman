@@ -163,6 +163,7 @@ public class GameManager {
         while (it.hasNext()) {
 
             Bomb b = it.next();
+            b.animationTimer += dt;
 
             b.timer -= dt;
 
@@ -189,7 +190,15 @@ public class GameManager {
                 f.delay -= dt;
             } else {
 
+                if (f.delay < 0) {
+                    f.delay = 0;
+                }
+            }
+
                 f.timer -= dt;
+
+                // Cập nhật animation
+                f.animationTimer += dt;
 
                 if (f.timer <= 0) {
                     fi.remove();

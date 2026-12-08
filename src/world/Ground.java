@@ -41,7 +41,11 @@ public class Ground extends Tile {
     }
 
     private static Image loadImage(String path) {
-        return new Image(Ground.class.getResourceAsStream(path));
+        var stream = Ground.class.getResourceAsStream(path);
+        if (stream == null) {
+            throw new IllegalStateException("Không tìm thấy ảnh resource: " + path);
+        }
+        return new Image(stream);
     }
 
     public static Image randomImage(int season) {
