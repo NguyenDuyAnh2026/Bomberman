@@ -186,18 +186,21 @@ public class GameManager {
 
             Flame f = fi.next();
 
+            // Cập nhật thời gian chờ xuất hiện
             if (f.delay > 0) {
                 f.delay -= dt;
-            } else {
 
                 if (f.delay < 0) {
                     f.delay = 0;
                 }
             }
 
+            // Chỉ cập nhật thời gian tồn tại và animation
+            // khi lửa đã xuất hiện
+            if (f.delay <= 0) {
+
                 f.timer -= dt;
 
-                // Cập nhật animation
                 f.animationTimer += dt;
 
                 if (f.timer <= 0) {
