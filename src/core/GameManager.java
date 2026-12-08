@@ -9,7 +9,8 @@ import utils.InputHandler;
 import world.GameMap;
 import javafx.scene.image.Image;
 import world.MapLoader;
-
+import entities.FlameCaster;
+import entities.FireBreath;
 import java.util.*;
 import pathfinding.PathFinder;
 
@@ -27,11 +28,13 @@ public class GameManager {
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Bomb> bombs = new ArrayList<>();
     private final List<Flame> flames = new ArrayList<>();
+    private final List<FireBreath> fireBreaths = new ArrayList<>();
     private final List<Pickup> pickups = new ArrayList<>();
 
     private GameState state = GameState.PLAYING;
 
     private double bombCooldown = 0;
+    private double fireDamageCooldown = 0;
     private boolean spaceWasDown = false;
 
     private final Random random = new Random();
@@ -45,11 +48,13 @@ public class GameManager {
         loadLevel("resources/map/map1.txt");
     }
 
+
     public void update(double dt, InputHandler input) {
 
         if (state != GameState.PLAYING) return;
 
         bombCooldown -= dt;
+        fireDamageCooldown -= dt;
 
         // ===== DI CHUYỂN MƯỢT =====
 
@@ -70,7 +75,6 @@ public class GameManager {
                     * player.moveProgress;
         }
 
-        // Khi đã đến ô đích
         if (player.moveProgress >= 1.0) {
 
             player.x = player.col;
@@ -109,7 +113,7 @@ public class GameManager {
             }
         }
 
-        // ===== CẬP NHẬT ANIMATION NARUTO =====
+        // ===== ANIMATION NGƯỜI CHƠI =====
 
         boolean moving = player.moveProgress < 1.0;
 
@@ -158,35 +162,33 @@ public class GameManager {
 
         List<Bomb> expiredBombs = new ArrayList<>();
 
-        Iterator<Bomb> it = bombs.iterator();
+        Iterator<Bomb> bombIterator = bombs.iterator();
 
-        while (it.hasNext()) {
+        while (bombIterator.hasNext()) {
 
-            Bomb b = it.next();
+            Bomb b = bombIterator.next();
+
             b.animationTimer += dt;
-
             b.timer -= dt;
 
             if (b.timer <= 0) {
                 expiredBombs.add(b);
-                it.remove();
+                bombIterator.remove();
             }
         }
 
-        // Kích nổ các bom hết thời gian và xử lý chain reaction
         if (!expiredBombs.isEmpty()) {
             detonateBombs(expiredBombs);
         }
 
-        // ===== LỬA =====
+        // ===== CẬP NHẬT LỬA BOM =====
 
-        Iterator<Flame> fi = flames.iterator();
+        Iterator<Flame> flameIterator = flames.iterator();
 
-        while (fi.hasNext()) {
+        while (flameIterator.hasNext()) {
 
-            Flame f = fi.next();
+            Flame f = flameIterator.next();
 
-            // Cập nhật thời gian chờ xuất hiện
             if (f.delay > 0) {
                 f.delay -= dt;
 
@@ -195,21 +197,34 @@ public class GameManager {
                 }
             }
 
-            // Chỉ cập nhật thời gian tồn tại và animation
-            // khi lửa đã xuất hiện
             if (f.delay <= 0) {
 
                 f.timer -= dt;
-
                 f.animationTimer += dt;
 
                 if (f.timer <= 0) {
-                    fi.remove();
+                    flameIterator.remove();
                 }
             }
         }
 
-        // ===== QUÁI DI CHUYỂN VÀ ANIMATION =====
+        // ===== CẬP NHẬT LỬA PHUN =====
+
+        Iterator<FireBreath> fireIterator =
+                fireBreaths.iterator();
+
+        while (fireIterator.hasNext()) {
+
+            FireBreath fire = fireIterator.next();
+
+            fire.update(dt);
+
+            if (!fire.isActive()) {
+                fireIterator.remove();
+            }
+        }
+
+        // ===== QUÁI DI CHUYỂN VÀ AI =====
 
         Iterator<Enemy> enemyIterator = enemies.iterator();
 
@@ -226,7 +241,6 @@ public class GameManager {
                         Enemy.Direction.DOWN
                 );
 
-                // Chạy hết animation chết mới xóa quái
                 if (e.isDeathAnimationFinished()) {
                     enemyIterator.remove();
                 }
@@ -236,17 +250,14 @@ public class GameManager {
 
             e.timer -= dt;
 
-            // ===== QUÁI ĐANG DI CHUYỂN =====
+            // ===== DI CHUYỂN MƯỢT =====
 
             if (e.moving) {
 
                 double dx = e.targetCol - e.x;
                 double dy = e.targetRow - e.y;
 
-                double distance = Math.sqrt(
-                        dx * dx + dy * dy
-                );
-
+                double distance = Math.sqrt(dx * dx + dy * dy);
                 double step = e.moveSpeed * dt;
 
                 if (distance <= step) {
@@ -266,7 +277,106 @@ public class GameManager {
                 }
             }
 
-            // ===== CHỌN Ô DI CHUYỂN TIẾP =====
+            // ===== FLAME CASTER =====
+
+            if (e instanceof FlameCaster) {
+
+                FlameCaster caster = (FlameCaster) e;
+
+                int playerCol = (int) Math.round(player.x);
+                int playerRow = (int) Math.round(player.y);
+
+                boolean clearLine = hasClearLineOfSight(
+                        caster.col,
+                        caster.row,
+                        playerCol,
+                        playerRow
+                );
+                caster.updateFlameCaster(
+                        dt,
+                        playerCol,
+                        playerRow,
+                        clearLine
+                );
+                Enemy.Direction casterDirection = caster.getDirection();
+
+                if (caster.moving) {
+
+                    if (caster.targetCol > caster.col) {
+                        casterDirection = Enemy.Direction.RIGHT;
+
+                    } else if (caster.targetCol < caster.col) {
+                        casterDirection = Enemy.Direction.LEFT;
+
+                    } else if (caster.targetRow > caster.row) {
+                        casterDirection = Enemy.Direction.DOWN;
+
+                    } else if (caster.targetRow < caster.row) {
+                        casterDirection = Enemy.Direction.UP;
+                    }
+                }
+
+                caster.setDirection(casterDirection);
+
+                if (caster.getState() != FlameCaster.State.PREPARE
+                        && caster.getState() != FlameCaster.State.ATTACK) {
+
+                    caster.updateEnemyAnimation(
+                            dt,
+                            caster.moving,
+                            caster.getDirection()
+                    );
+                }
+
+                // Kiểm tra ô đích trước khi di chuyển
+                if (caster.moving) {
+
+                    int nx = caster.targetCol;
+                    int ny = caster.targetRow;
+
+                    if (!map.isWalkable(nx, ny)
+                            || bombAt(nx, ny)) {
+
+                        caster.moving = false;
+                        caster.targetCol = caster.col;
+                        caster.targetRow = caster.row;
+                    }
+                }
+
+                // Tạo luồng lửa khi kết thúc chuẩn bị
+                if (caster.getState() == FlameCaster.State.ATTACK) {
+
+                    FireBreath.Direction fireDirection =
+                            FireBreath.Direction.valueOf(
+                                    caster.getDirection().name()
+                            );
+
+                    fireBreaths.add(
+                            new FireBreath(
+                                    map,
+                                    caster.col,
+                                    caster.row,
+                                    fireDirection,
+                                    3
+                            )
+                    );
+                }
+
+                // Không ghi đè animation phun lửa
+                if (caster.getState() != FlameCaster.State.PREPARE
+                        && caster.getState() != FlameCaster.State.ATTACK) {
+
+                    caster.updateEnemyAnimation(
+                            dt,
+                            caster.moving,
+                            caster.getDirection()
+                    );
+                }
+
+                continue;
+            }
+
+            // ===== CHASING ENEMY =====
 
             if (!e.moving && e.timer <= 0) {
 
@@ -277,8 +387,10 @@ public class GameManager {
 
                     List<int[]> path = PathFinder.findPath(
                             map,
-                            e.col, e.row,
-                            playerCol, playerRow
+                            e.col,
+                            e.row,
+                            playerCol,
+                            playerRow
                     );
 
                     if (!path.isEmpty()) {
@@ -300,6 +412,8 @@ public class GameManager {
                     e.timer = 0.2;
 
                 } else {
+
+                    // ===== ENEMY DI CHUYỂN NGẪU NHIÊN =====
 
                     int[][] dirs = {
                             {1, 0},
@@ -325,7 +439,7 @@ public class GameManager {
                 }
             }
 
-            // ===== XÁC ĐỊNH HƯỚNG ANIMATION =====
+            // ===== ANIMATION QUÁI THƯỜNG =====
 
             Enemy.Direction enemyDirection = Enemy.Direction.DOWN;
 
@@ -352,9 +466,13 @@ public class GameManager {
             );
         }
 
-        // ===== KIỂM TRA LỬA TRÚNG NHÂN VẬT =====
+        // ===== LỬA BOM GÂY SÁT THƯƠNG =====
 
         for (Flame f : flames) {
+
+            if (!f.isActive()) {
+                continue;
+            }
 
             if (player.col == f.col && player.row == f.row) {
 
@@ -364,25 +482,72 @@ public class GameManager {
 
                 if (player.lives <= 0) {
                     state = GameState.LOST;
+                    return;
                 }
             }
 
-            // Chỉ lửa đã xuất hiện mới có thể làm quái chết
-            if (f.isActive()) {
+            for (Enemy e : enemies) {
 
-                for (Enemy e : enemies) {
+                if (e.dying
+                        || e.col != f.col
+                        || e.row != f.row) {
+                    continue;
+                }
 
-                    if (!e.dying
-                            && e.col == f.col
-                            && e.row == f.row) {
-
-                        e.startDying();
-                    }
+                if (e instanceof FlameCaster) {
+                    ((FlameCaster) e).takeDamage();
+                } else {
+                    e.startDying();
                 }
             }
         }
 
-        // ===== QUÁI CHẠM NHÂN VẬT =====
+        // ===== LỬA PHUN GÂY SÁT THƯƠNG =====
+
+        if (fireDamageCooldown <= 0) {
+
+            boolean playerHit = false;
+
+            int playerCol = (int) Math.round(player.x);
+            int playerRow = (int) Math.round(player.y);
+
+            for (FireBreath fire : fireBreaths) {
+
+                if (!fire.isActive()) {
+                    continue;
+                }
+
+                for (FireBreath.Segment segment : fire.getSegments()) {
+
+                    if (segment.col == playerCol
+                            && segment.row == playerRow) {
+
+                        playerHit = true;
+                        break;
+                    }
+                }
+
+                if (playerHit) {
+                    break;
+                }
+            }
+
+            if (playerHit) {
+
+                player.lives--;
+
+                fireDamageCooldown = 1.0;
+
+                resetPlayerPosition();
+
+                if (player.lives <= 0) {
+                    state = GameState.LOST;
+                    return;
+                }
+            }
+        }
+
+        // ===== QUÁI CHẠM NGƯỜI CHƠI =====
 
         for (Enemy enemy : enemies) {
 
@@ -399,13 +564,14 @@ public class GameManager {
 
                 if (player.lives <= 0) {
                     state = GameState.LOST;
+                    return;
                 }
 
                 break;
             }
         }
 
-        // ===== KIỂM TRA CHUYỂN MÀN =====
+        // ===== CHUYỂN MÀN =====
 
         if (enemies.isEmpty()
                 && player.col == map.portalCol()
@@ -414,6 +580,7 @@ public class GameManager {
             nextLevel();
         }
     }
+
 
     private void resetPlayerPosition() {
         player.col = playerStartCol;
@@ -433,6 +600,44 @@ public class GameManager {
                 b -> b.col == c && b.row == r
         );
     }
+
+    private boolean hasClearLineOfSight(
+            int startCol,
+            int startRow,
+            int targetCol,
+            int targetRow
+    ) {
+        // Chỉ tấn công khi cùng hàng hoặc cùng cột
+        if (startCol != targetCol && startRow != targetRow) {
+            return false;
+        }
+
+        // Người chơi đứng cùng ô với quái
+        if (startCol == targetCol && startRow == targetRow) {
+            return false;
+        }
+
+        int dx = Integer.signum(targetCol - startCol);
+        int dy = Integer.signum(targetRow - startRow);
+
+        int x = startCol + dx;
+        int y = startRow + dy;
+
+        while (x != targetCol || y != targetRow) {
+
+            char tile = map.get(x, y);
+
+            if (tile == '#' || tile == 'B') {
+                return false;
+            }
+
+            x += dx;
+            y += dy;
+        }
+
+        return true;
+    }
+
 
 // ===== XỬ LÝ NỔ BOM VÀ CHAIN REACTION =====
 
@@ -638,6 +843,10 @@ public class GameManager {
         return flames;
     }
 
+    public List<FireBreath> getFireBreaths() {
+        return fireBreaths;
+    }
+
     public List<Pickup> getPickups() {
         return pickups;
     }
@@ -750,7 +959,7 @@ public class GameManager {
         char[][] data = MapLoader.loadMap(filePath);
 
         map = new GameMap(data, currentLevel);
-
+        fireBreaths.clear();
         enemies.clear();
         bombs.clear();
         flames.clear();
@@ -777,6 +986,9 @@ public class GameManager {
 
                     case 'C':
                         enemies.add(new ChasingEnemy(col, row));
+                        break;
+                    case 'F':
+                        enemies.add(new FlameCaster(col, row));
                         break;
                 }
             }

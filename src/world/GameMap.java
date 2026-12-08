@@ -31,6 +31,8 @@ public class GameMap {
                     case 'P':
                     case 'E':
                     case 'C':
+                    case 'F':
+
                         tiles[r][c] = '.';
                         break;
 

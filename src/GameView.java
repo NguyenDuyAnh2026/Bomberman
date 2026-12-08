@@ -1,5 +1,6 @@
 import core.GameManager;
 import core.GameState;
+import entities.FlameCaster;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -10,7 +11,7 @@ import entities.Bomb;
 import entities.Enemy;
 import world.Portal;
 import world.Brick;
-
+import entities.FireBreath;
 public class GameView extends Canvas {
 
     private final GameManager game;
@@ -158,17 +159,42 @@ public class GameView extends Canvas {
                     t
             );
         }
+        // ================= VẼ FIRE BREATH =================
+
+        for (FireBreath fire : game.getFireBreaths()) {
+
+            if (!fire.isActive()) {
+                continue;
+            }
+
+            fire.draw(g, t);
+        }
         // ================= VẼ ENEMY =================
 
         for (Enemy e : game.getEnemies()) {
 
+            double x = e.x * t;
+            double y = e.y * t;
+
             g.drawImage(
                     e.getCurrentImage(),
-                    e.x * t,
-                    e.y * t,
-                    t,
-                    t
+                    x, y, t, t
             );
+
+            if (e instanceof FlameCaster) {
+
+                FlameCaster boss = (FlameCaster) e;
+
+                int hp = boss.getLives();
+
+                // Nền thanh máu
+                g.setFill(Color.DARKGRAY);
+                g.fillRect(x + 5, y - 8, 40, 5);
+
+                // Phần máu còn lại
+                g.setFill(Color.RED);
+                g.fillRect(x + 5, y - 8, 40.0 * hp / 3, 5);
+            }
         }
 
         // ================= VẼ PLAYER =================
