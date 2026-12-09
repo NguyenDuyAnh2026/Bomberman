@@ -25,6 +25,34 @@ public class GameManager {
 
     private final int MAX_LEVEL = 4;
 
+    private int score = 0;
+
+    // Điểm thưởng
+    private static final int NORMAL_ENEMY_SCORE = 100;
+    private static final int CHASING_ENEMY_SCORE = 250;
+
+    // Điểm bị trừ khi mất một mạng
+    private static final int DEATH_PENALTY = 200;
+
+    private void addScore(int points) {
+        score += points;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    private void loseLife() {
+        player.lives--;
+        score = Math.max(0, score - DEATH_PENALTY);
+
+        resetPlayerPosition();
+
+        if (player.lives <= 0) {
+            state = GameState.LOST;
+        }
+    }
+
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Bomb> bombs = new ArrayList<>();
     private final List<Flame> flames = new ArrayList<>();
@@ -45,6 +73,7 @@ public class GameManager {
 
     public void restart() {
         currentLevel = 1;
+        score = 0;
         loadLevel("resources/map/map1.txt");
     }
 
@@ -475,29 +504,27 @@ public class GameManager {
             }
 
             if (player.col == f.col && player.row == f.row) {
+                loseLife();
 
-                player.lives--;
-
-                resetPlayerPosition();
-
-                if (player.lives <= 0) {
-                    state = GameState.LOST;
+                if (state == GameState.LOST) {
                     return;
                 }
             }
 
             for (Enemy e : enemies) {
-
-                if (e.dying
-                        || e.col != f.col
-                        || e.row != f.row) {
+                if (e.dying || e.col != f.col || e.row != f.row) {
                     continue;
                 }
 
                 if (e instanceof FlameCaster) {
                     ((FlameCaster) e).takeDamage();
+
+                    if (e.dying) {
+                        addScore(e.getScoreValue());
+                    }
                 } else {
                     e.startDying();
+                    addScore(e.getScoreValue());
                 }
             }
         }
@@ -533,15 +560,10 @@ public class GameManager {
             }
 
             if (playerHit) {
-
-                player.lives--;
-
                 fireDamageCooldown = 1.0;
+                loseLife();
 
-                resetPlayerPosition();
-
-                if (player.lives <= 0) {
-                    state = GameState.LOST;
+                if (state == GameState.LOST) {
                     return;
                 }
             }
@@ -555,15 +577,10 @@ public class GameManager {
                 continue;
             }
 
-            if (enemy.col == player.col
-                    && enemy.row == player.row) {
+            if (enemy.col == player.col && enemy.row == player.row) {
+                loseLife();
 
-                player.lives--;
-
-                resetPlayerPosition();
-
-                if (player.lives <= 0) {
-                    state = GameState.LOST;
+                if (state == GameState.LOST) {
                     return;
                 }
 

@@ -290,6 +290,16 @@ public class GameView extends Canvas {
                 335, hudY + 27
         );
 
+        // ---------- SCORE ----------
+
+        g.setFill(Color.GOLD);
+        g.setFont(Font.font("Arial", 17));
+
+        g.fillText(
+                "SCORE: " + game.getScore(),
+                420, hudY + 27
+        );
+
         // ---------- CONTROLS ----------
 
         g.setFill(Color.web("#CBD5E1"));
@@ -297,7 +307,7 @@ public class GameView extends Canvas {
 
         g.fillText(
                 "[P] Pause   [R] Restart",
-                420, hudY + 27
+                560, hudY + 27
         );
 
         // ================= PAUSE SCREEN =================

@@ -14,4 +14,9 @@ public class ChasingEnemy extends Enemy {
         moveSpeed = 1.8;
         timer = 0;
     }
+
+    @Override
+    public int getScoreValue() {
+        return 250;
+    }
 }

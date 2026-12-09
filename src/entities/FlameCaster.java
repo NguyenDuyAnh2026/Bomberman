@@ -280,4 +280,9 @@ public class FlameCaster extends Enemy {
     public void setDirection(Enemy.Direction direction) {
         this.direction = direction;
     }
+
+    @Override
+    public int getScoreValue() {
+        return 500;
+    }
 }

@@ -150,4 +150,8 @@ public class Enemy extends MovingEntity {
     public boolean isDeathAnimationFinished() {
         return dying && dieAnimation.isFinished();
     }
+
+    public int getScoreValue() {
+        return 100;
+    }
 }
