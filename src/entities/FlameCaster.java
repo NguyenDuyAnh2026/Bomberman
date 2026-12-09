@@ -42,9 +42,11 @@ public class FlameCaster extends Enemy {
     private final int detectionRadius = 5;
 
     private double prepareTimer = 0;
+    private double attackTimer = 0;
     private double attackCooldown = 0;
 
     private static final double PREPARE_TIME = 0.7;
+    private static final double ATTACK_TIME = 0.6;
     private static final double ATTACK_COOLDOWN = 2.0;
 
     private final Animation attackUp;
@@ -128,6 +130,8 @@ public class FlameCaster extends Enemy {
 
             if (prepareTimer <= 0) {
                 state = State.ATTACK;
+                attackTimer = ATTACK_TIME;
+                moving = false;
             }
 
             return;
@@ -137,15 +141,19 @@ public class FlameCaster extends Enemy {
 
         if (state == State.ATTACK) {
 
+            moving = false;
+
+            attackTimer -= dt;
+
             updateAttackAnimation(dt);
 
-            state = State.CHASE;
-
-            attackCooldown = ATTACK_COOLDOWN;
+            if (attackTimer <= 0) {
+                state = State.CHASE;
+                attackCooldown = ATTACK_COOLDOWN;
+            }
 
             return;
         }
-
         // ===== KIỂM TRA CÙNG HÀNG / CỘT =====
 
         if (attackCooldown <= 0) {

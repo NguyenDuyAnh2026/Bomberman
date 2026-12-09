@@ -12,27 +12,39 @@ public class GameMap {
     private final Image[][] groundImages;
     // Constructor dùng map TXT
     public GameMap(char[][] data, int season) {
-        this.season = season;
+
         if (data == null || data.length == 0) {
             throw new IllegalArgumentException("Map không được rỗng");
         }
+
+
+        this.season = season;
 
         int cols = data[0].length;
 
         tiles = new char[data.length][cols];
         wallImages = new Image[data.length][cols];
         groundImages = new Image[data.length][cols];
+
         for (int r = 0; r < data.length; r++) {
+
+            if (data[r].length != cols) {
+                throw new IllegalArgumentException(
+                        "Các dòng trong map không cùng số cột tại dòng " + r
+                );
+            }
+
             for (int c = 0; c < cols; c++) {
 
                 char tile = data[r][c];
 
                 switch (tile) {
+
                     case 'P':
                     case 'E':
                     case 'C':
                     case 'F':
-
+                    case 'D':
                         tiles[r][c] = '.';
                         break;
 
@@ -47,12 +59,12 @@ public class GameMap {
                         break;
                 }
 
-                // Random ảnh tường một lần khi tạo map
                 if (tile == '#') {
-                    wallImages[r][c] = Wall.randomImage(season);
+                    wallImages[r][c] = Wall.randomImage(this.season);
                 }
+
                 if (tiles[r][c] == '.') {
-                    groundImages[r][c] = Ground.randomImage(season);
+                    groundImages[r][c] = Ground.randomImage(this.season);
                 }
             }
         }

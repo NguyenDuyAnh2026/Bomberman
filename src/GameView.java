@@ -12,6 +12,8 @@ import entities.Enemy;
 import world.Portal;
 import world.Brick;
 import entities.FireBreath;
+import entities.FinalBoss;
+import entities.LightningStrike;
 public class GameView extends Canvas {
 
     private final GameManager game;
@@ -59,6 +61,8 @@ public class GameView extends Canvas {
 
         GameMap map = game.getMap();
         int t = map.tileSize();
+        setWidth(map.pixelWidth());
+        setHeight(map.pixelHeight() + 42);
 
         // ================= BACKGROUND =================
 
@@ -169,6 +173,18 @@ public class GameView extends Canvas {
 
             fire.draw(g, t);
         }
+        // ================= VẼ SÉT =================
+
+        for (LightningStrike strike : game.getLightningStrikes()) {
+
+            g.drawImage(
+                    strike.getCurrentImage(),
+                    strike.getCol() * t,
+                    strike.getRow() * t,
+                    t,
+                    t
+            );
+        }
         // ================= VẼ ENEMY =================
 
         for (Enemy e : game.getEnemies()) {
@@ -195,6 +211,71 @@ public class GameView extends Canvas {
                 g.setFill(Color.RED);
                 g.fillRect(x + 5, y - 8, 40.0 * hp / 3, 5);
             }
+        }
+        // ================= VẼ FINAL BOSS =================
+
+        FinalBoss boss = game.getFinalBoss();
+
+        if (boss != null && !boss.isDefeated()) {
+
+            double x = boss.getCol() * t;
+            double y = boss.getRow() * t;
+
+            // Boss chiếm 3x3 ô
+            g.drawImage(
+                    boss.getCurrentImage(),
+                    x,
+                    y,
+                    t * 3,
+                    t * 3
+            );
+
+            // Thanh máu
+            double barWidth = t * 3;
+            double barX = x;
+            double barY = y - 13;
+
+            g.setFill(Color.DARKGRAY);
+            g.fillRoundRect(
+                    barX,
+                    barY,
+                    barWidth,
+                    8,
+                    5,
+                    5
+            );
+
+            g.setFill(Color.RED);
+            g.fillRoundRect(
+                    barX,
+                    barY,
+                    barWidth * boss.getHp() / boss.getMaxHp(),
+                    8,
+                    5,
+                    5
+            );
+
+            // Tên phase
+            g.setFill(Color.WHITE);
+            g.setFont(Font.font("Arial", 13));
+
+            String phaseName;
+
+            switch (boss.getPhase()) {
+                case WATER:
+                    phaseName = "WATER DRAGON";
+                    break;
+
+                case FIRE:
+                    phaseName = "FIRE DRAGON";
+                    break;
+
+                default:
+                    phaseName = "LIGHTNING DRAGON";
+                    break;
+            }
+
+            g.fillText(phaseName, x, barY - 4);
         }
 
         // ================= VẼ PLAYER =================
