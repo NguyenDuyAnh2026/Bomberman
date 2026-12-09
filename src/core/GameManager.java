@@ -13,11 +13,14 @@ import entities.FlameCaster;
 import entities.FireBreath;
 import java.util.*;
 import pathfinding.PathFinder;
+import entities.FinalBoss;
+import entities.LightningStrike;
 
 public class GameManager {
 
     private GameMap map;
     private Bomber player;
+    private FinalBoss finalBoss;
 
     private int currentLevel = 1;
     private int playerStartCol = 1;
@@ -58,7 +61,8 @@ public class GameManager {
     private final List<Flame> flames = new ArrayList<>();
     private final List<FireBreath> fireBreaths = new ArrayList<>();
     private final List<Pickup> pickups = new ArrayList<>();
-
+    private final List<LightningStrike> lightningStrikes =
+            new ArrayList<>();
     private GameState state = GameState.PLAYING;
 
     private double bombCooldown = 0;
@@ -127,7 +131,9 @@ public class GameManager {
                 int nx = player.col + dx;
                 int ny = player.row + dy;
 
-                if (map.isWalkable(nx, ny) && !bombAt(nx, ny)) {
+                if (map.isWalkable(nx, ny)
+                        && !bombAt(nx, ny)
+                        && !bossAt(nx, ny)) {
 
                     player.startX = player.x;
                     player.startY = player.y;
@@ -252,6 +258,35 @@ public class GameManager {
                 fireIterator.remove();
             }
         }
+        // ===== CẬP NHẬT FINAL BOSS =====
+
+        if (finalBoss != null && !finalBoss.isDefeated()) {
+
+            finalBoss.update(
+                    dt,
+                    map,
+                    enemies,
+                    (int) Math.round(player.x),
+                    (int) Math.round(player.y),
+                    lightningStrikes
+            );
+        }
+
+    // ===== CẬP NHẬT SÉT =====
+
+        Iterator<LightningStrike> lightningIterator =
+                lightningStrikes.iterator();
+
+        while (lightningIterator.hasNext()) {
+
+            LightningStrike strike = lightningIterator.next();
+
+            strike.update(dt);
+
+            if (strike.isFinished()) {
+                lightningIterator.remove();
+            }
+        }
 
         // ===== QUÁI DI CHUYỂN VÀ AI =====
 
@@ -280,6 +315,18 @@ public class GameManager {
             e.timer -= dt;
 
             // ===== DI CHUYỂN MƯỢT =====
+
+            // ===== DI CHUYỂN MƯỢT =====
+
+// Nếu ô đích nằm trong vùng Boss thì hủy di chuyển
+            if (e.moving && bossAt(e.targetCol, e.targetRow)) {
+                e.moving = false;
+                e.targetCol = e.col;
+                e.targetRow = e.row;
+
+                e.x = e.col;
+                e.y = e.row;
+            }
 
             if (e.moving) {
 
@@ -364,7 +411,8 @@ public class GameManager {
                     int ny = caster.targetRow;
 
                     if (!map.isWalkable(nx, ny)
-                            || bombAt(nx, ny)) {
+                            || bombAt(nx, ny)
+                            || bossAt(nx, ny)) {
 
                         caster.moving = false;
                         caster.targetCol = caster.col;
@@ -430,7 +478,8 @@ public class GameManager {
                         int ny = nextStep[1];
 
                         if (map.isWalkable(nx, ny)
-                                && !bombAt(nx, ny)) {
+                                && !bombAt(nx, ny)
+                                && !bossAt(nx, ny)) {
 
                             e.targetCol = nx;
                             e.targetRow = ny;
@@ -455,9 +504,9 @@ public class GameManager {
 
                     int nx = e.col + d[0];
                     int ny = e.row + d[1];
-
                     if (map.isWalkable(nx, ny)
-                            && !bombAt(nx, ny)) {
+                            && !bombAt(nx, ny)
+                            && !bossAt(nx, ny)) {
 
                         e.targetCol = nx;
                         e.targetRow = ny;
@@ -499,6 +548,7 @@ public class GameManager {
 
         for (Flame f : flames) {
 
+
             if (!f.isActive()) {
                 continue;
             }
@@ -510,7 +560,16 @@ public class GameManager {
                     return;
                 }
             }
+            // Boss chiếm vùng 3x3 ô
+            if (finalBoss != null
+                    && !finalBoss.isDefeated()
+                    && f.col >= finalBoss.getCol()
+                    && f.col < finalBoss.getCol() + 3
+                    && f.row >= finalBoss.getRow()
+                    && f.row < finalBoss.getRow() + 3) {
 
+                finalBoss.takeDamage();
+            }
             for (Enemy e : enemies) {
                 if (e.dying || e.col != f.col || e.row != f.row) {
                     continue;
@@ -525,6 +584,28 @@ public class GameManager {
                 } else {
                     e.startDying();
                     addScore(e.getScoreValue());
+                }
+            }
+        }
+
+        // ===== SÉT GÂY SÁT THƯƠNG =====
+
+        for (LightningStrike strike : lightningStrikes) {
+
+            if (strike.shouldDamagePlayer()
+                    && player.col == strike.getCol()
+                    && player.row == strike.getRow()
+                    && fireDamageCooldown <= 0) {
+
+                player.lives--;
+
+                fireDamageCooldown = 1.0;
+
+                resetPlayerPosition();
+
+                if (player.lives <= 0) {
+                    state = GameState.LOST;
+                    return;
                 }
             }
         }
@@ -590,11 +671,21 @@ public class GameManager {
 
         // ===== CHUYỂN MÀN =====
 
+        boolean bossDefeated;
+
+        if (currentLevel == MAX_LEVEL) {
+            bossDefeated = finalBoss != null && finalBoss.isDefeated();
+        } else {
+            bossDefeated = finalBoss == null || finalBoss.isDefeated();
+        }
+
         if (enemies.isEmpty()
+                && bossDefeated
                 && player.col == map.portalCol()
                 && player.row == map.portalRow()) {
 
             nextLevel();
+            return;
         }
     }
 
@@ -617,7 +708,17 @@ public class GameManager {
                 b -> b.col == c && b.row == r
         );
     }
+    private boolean bossAt(int c, int r) {
 
+        if (finalBoss == null || finalBoss.isDefeated()) {
+            return false;
+        }
+
+        return c >= finalBoss.getCol()
+                && c < finalBoss.getCol() + 3
+                && r >= finalBoss.getRow()
+                && r < finalBoss.getRow() + 3;
+    }
     private boolean hasClearLineOfSight(
             int startCol,
             int startRow,
@@ -871,6 +972,13 @@ public class GameManager {
     public GameState getState() {
         return state;
     }
+    public FinalBoss getFinalBoss() {
+        return finalBoss;
+    }
+
+    public List<LightningStrike> getLightningStrikes() {
+        return lightningStrikes;
+    }
 
     public void togglePause() {
         if (state == GameState.PLAYING) {
@@ -981,7 +1089,8 @@ public class GameManager {
         bombs.clear();
         flames.clear();
         pickups.clear();
-
+        finalBoss = null;
+        lightningStrikes.clear();
         player = null;
 
         for (int row = 0; row < data.length; row++) {
@@ -1006,6 +1115,9 @@ public class GameManager {
                         break;
                     case 'F':
                         enemies.add(new FlameCaster(col, row));
+                        break;
+                    case 'D':
+                        finalBoss = new FinalBoss(col, row);
                         break;
                 }
             }

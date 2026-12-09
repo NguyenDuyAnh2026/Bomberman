@@ -24,7 +24,7 @@ public class FireBreath {
 
     // ===== ANIMATION =====
 
-    private static final double FRAME_TIME = 0.12;
+    private static final double FRAME_TIME = 0.05;
 
     private static final double LIFE_TIME = 0.45;
 
@@ -186,22 +186,13 @@ public class FireBreath {
     // ===== GET CURRENT FRAME =====
 
     private Image getCurrentFrame(Part part) {
-
         int frame = animationTimer < FRAME_TIME ? 0 : 1;
 
         switch (part) {
-
-            case CENTER:
-                return CENTER_FRAMES[frame];
-
-            case MIDDLE:
-                return MIDDLE_FRAMES[frame];
-
-            case END:
-                return END_FRAMES[frame];
-
-            default:
-                return null;
+            case CENTER: return CENTER_FRAMES[frame];
+            case MIDDLE: return MIDDLE_FRAMES[frame];
+            case END: return END_FRAMES[frame];
+            default: return null;
         }
     }
 
