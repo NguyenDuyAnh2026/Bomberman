@@ -25,6 +25,7 @@ import javafx.scene.canvas.GraphicsContext;
 import utils.SoundManager;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.ScrollPane;
 
 public class BombermanApp extends Application {
 
@@ -303,6 +304,7 @@ public class BombermanApp extends Application {
         alert.setTitle("How to Play");
         alert.setHeaderText(null);
 
+        // MAIN TITLE
         Label title = new Label("HOW TO PLAY");
         title.setStyle(
                 "-fx-font-size:32px;" +
@@ -310,9 +312,16 @@ public class BombermanApp extends Application {
                         "-fx-text-fill:#facc15;"
         );
 
+        // CONTROLS
+        Label controlsTitle = new Label("CONTROLS");
+        controlsTitle.setStyle(
+                "-fx-font-size:20px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-text-fill:#facc15;"
+        );
+
         Label controls = new Label(
-                "⌨️  CONTROLS\n\n" +
-                        "W / A / S / D       Move character\n" +
+                "W / A / S / D       Move character\n" +
                         "ARROW KEYS          Move character\n" +
                         "SPACE               Place bomb\n" +
                         "P                   Pause / Resume\n" +
@@ -325,13 +334,20 @@ public class BombermanApp extends Application {
                         "-fx-line-spacing:7px;"
         );
 
+        // GAMEPLAY
+        Label gameplayTitle = new Label("GAMEPLAY");
+        gameplayTitle.setStyle(
+                "-fx-font-size:20px;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-text-fill:#facc15;"
+        );
+
         Label gameplay = new Label(
-                "⚔️  GAMEPLAY\n\n" +
-                        "• Destroy bricks to explore the map.\n" +
-                        "• Avoid bomb explosions and enemy attacks.\n" +
+                "• Destroy bricks to explore the map.\n" +
+                        "• Avoid explosions and enemy attacks.\n" +
                         "• Use chain reactions to trigger other bombs.\n" +
-                        "• Defeat enemies and collect power-ups.\n" +
-                        "• Find the portal to progress through levels."
+                        "• Collect power-ups to improve your abilities.\n" +
+                        "• Defeat enemies and reach the portal to progress."
         );
 
         gameplay.setStyle(
@@ -339,20 +355,77 @@ public class BombermanApp extends Application {
                         "-fx-text-fill:white;" +
                         "-fx-line-spacing:7px;"
         );
+        gameplay.setWrapText(true);
 
-        VBox content = new VBox(22, title, controls, gameplay);
+        // ENEMY DATABASE
+        Label enemyTitle = new Label("ENEMY DATABASE");
+        enemyTitle.setStyle(
+                "-fx-font-size:22px;" +
+                        "-fx-font-family:'Arial Black';" +
+                        "-fx-text-fill:#facc15;"
+        );
+
+        Label enemies = new Label(
+                "NORMAL ENEMY\n" +
+                        "A standard enemy that moves around the battlefield.\n\n" +
+
+                        "CHASING ENEMY\n" +
+                        "An enemy that actively pursues the player.\n\n" +
+
+                        "FLAME CASTER\n" +
+                        "An enemy that uses flame-based attacks.\n\n" +
+
+                        "FINAL BOSS\n" +
+                        "The powerful boss waiting at the final stage."
+        );
+
+        enemies.setStyle(
+                "-fx-font-size:15px;" +
+                        "-fx-text-fill:white;" +
+                        "-fx-line-spacing:6px;"
+        );
+        enemies.setWrapText(true);
+
+        // CONTENT
+        VBox content = new VBox(
+                18,
+                title,
+                controlsTitle,
+                controls,
+                gameplayTitle,
+                gameplay,
+                enemyTitle,
+                enemies
+        );
+
         content.setAlignment(Pos.CENTER_LEFT);
         content.setStyle(
                 "-fx-background-color:#172536;" +
                         "-fx-padding:25px;"
         );
 
-        alert.getDialogPane().setContent(content);
-        alert.getDialogPane().setPrefWidth(570);
+        // SCROLL PANE
+        ScrollPane scrollPane = new ScrollPane(content);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setPrefViewportHeight(510);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
+        scrollPane.setStyle(
+                "-fx-background:#172536;" +
+                        "-fx-background-color:#172536;" +
+                        "-fx-border-color:transparent;"
+        );
+
+        alert.getDialogPane().setContent(scrollPane);
+        alert.getDialogPane().setPrefWidth(650);
+        alert.getDialogPane().setPrefHeight(620);
+
         alert.getDialogPane().setStyle(
                 "-fx-background-color:#172536;"
         );
 
+        // GOT IT BUTTON
         Button okButton = (Button) alert.getDialogPane()
                 .lookupButton(alert.getButtonTypes().get(0));
 
@@ -366,7 +439,6 @@ public class BombermanApp extends Application {
 
         alert.showAndWait();
     }
-
 
 
     private void showSettings() {
