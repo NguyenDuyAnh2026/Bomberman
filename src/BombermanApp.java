@@ -22,6 +22,9 @@ import javafx.util.Duration;
 import javafx.animation.AnimationTimer;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import utils.SoundManager;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 
 public class BombermanApp extends Application {
 
@@ -128,20 +131,25 @@ public class BombermanApp extends Application {
 
     // phát nhạc
     private void playMenuMusic() {
+        if (!SoundManager.isMusicEnabled()) {
+            return;
+        }
+
         if (menuMusic != null) {
             menuMusic.stop();
+            menuMusic.dispose();
+            menuMusic = null;
         }
 
         var musicUrl = getClass().getResource("/sounds/background.mp3");
 
         if (musicUrl == null) {
-            System.out.println("Không tìm thấy background.mp3");
+            System.out.println("Cannot find menu music!");
             return;
         }
 
         Media media = new Media(musicUrl.toExternalForm());
         menuMusic = new MediaPlayer(media);
-
         menuMusic.setCycleCount(MediaPlayer.INDEFINITE);
         menuMusic.setVolume(0.35);
         menuMusic.play();
@@ -160,6 +168,8 @@ public class BombermanApp extends Application {
     }
 
     private void showMenu() {
+
+        SoundManager.stopBackgroundMusic();
 
         playMenuMusic();
 
@@ -286,36 +296,188 @@ public class BombermanApp extends Application {
         return button;
     }
 
+
     private void showGuide() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
 
         alert.setTitle("How to Play");
-        alert.setHeaderText("Bomberman Controls");
-        alert.setContentText(
-                "Move: WASD or Arrow Keys\n" +
-                        "Place bomb: SPACE\n" +
-                        "Pause: P\n" +
-                        "Restart: R\n\n" +
-                        "Destroy bricks, avoid explosions, defeat enemies, " +
-                        "then reach the portal."
+        alert.setHeaderText(null);
+
+        Label title = new Label("HOW TO PLAY");
+        title.setStyle(
+                "-fx-font-size:32px;" +
+                        "-fx-font-family:'Arial Black';" +
+                        "-fx-text-fill:#facc15;"
+        );
+
+        Label controls = new Label(
+                "⌨️  CONTROLS\n\n" +
+                        "W / A / S / D       Move character\n" +
+                        "ARROW KEYS          Move character\n" +
+                        "SPACE               Place bomb\n" +
+                        "P                   Pause / Resume\n" +
+                        "R                   Restart game"
+        );
+
+        controls.setStyle(
+                "-fx-font-size:15px;" +
+                        "-fx-text-fill:white;" +
+                        "-fx-line-spacing:7px;"
+        );
+
+        Label gameplay = new Label(
+                "⚔️  GAMEPLAY\n\n" +
+                        "• Destroy bricks to explore the map.\n" +
+                        "• Avoid bomb explosions and enemy attacks.\n" +
+                        "• Use chain reactions to trigger other bombs.\n" +
+                        "• Defeat enemies and collect power-ups.\n" +
+                        "• Find the portal to progress through levels."
+        );
+
+        gameplay.setStyle(
+                "-fx-font-size:15px;" +
+                        "-fx-text-fill:white;" +
+                        "-fx-line-spacing:7px;"
+        );
+
+        VBox content = new VBox(22, title, controls, gameplay);
+        content.setAlignment(Pos.CENTER_LEFT);
+        content.setStyle(
+                "-fx-background-color:#172536;" +
+                        "-fx-padding:25px;"
+        );
+
+        alert.getDialogPane().setContent(content);
+        alert.getDialogPane().setPrefWidth(570);
+        alert.getDialogPane().setStyle(
+                "-fx-background-color:#172536;"
+        );
+
+        Button okButton = (Button) alert.getDialogPane()
+                .lookupButton(alert.getButtonTypes().get(0));
+
+        okButton.setText("GOT IT");
+        okButton.setStyle(
+                "-fx-background-color:#087C35;" +
+                        "-fx-text-fill:white;" +
+                        "-fx-font-weight:bold;" +
+                        "-fx-padding:8px 25px;"
         );
 
         alert.showAndWait();
     }
 
+
+
     private void showSettings() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Settings");
-        alert.setHeaderText("Game Settings");
-        alert.setContentText("Settings will be available in a future update.");
-        alert.showAndWait();
+
+        StackPane root = new StackPane();
+
+        // Background
+        var imageUrl = getClass().getResource("/images/menu_bg_clean.png");
+
+        if (imageUrl != null) {
+            ImageView bg = new ImageView(
+                    new Image(imageUrl.toExternalForm())
+            );
+
+            bg.setPreserveRatio(false);
+            bg.fitWidthProperty().bind(root.widthProperty());
+            bg.fitHeightProperty().bind(root.heightProperty());
+
+            root.getChildren().add(bg);
+        }
+
+        Rectangle overlay = new Rectangle();
+        overlay.widthProperty().bind(root.widthProperty());
+        overlay.heightProperty().bind(root.heightProperty());
+        overlay.setFill(Color.rgb(0, 0, 0, 0.65));
+
+        root.getChildren().add(overlay);
+
+        Label title = new Label("GAME SETTINGS");
+        title.setStyle(
+                "-fx-font-size:38px;" +
+                        "-fx-font-family:'Arial Black';" +
+                        "-fx-text-fill:#facc15;"
+        );
+
+        Button musicButton = createButton(
+                getMusicText(),
+                "#263D55",
+                "#8BB8D9"
+        );
+
+        Button soundButton = createButton(
+                getSoundText(),
+                "#263D55",
+                "#8BB8D9"
+        );
+
+        Button backButton = createButton(
+                "← BACK TO MENU",
+                "#087C35",
+                "#39F779"
+        );
+
+        musicButton.setOnAction(e -> {
+            boolean enabled = !SoundManager.isMusicEnabled();
+
+            SoundManager.setMusicEnabled(enabled);
+
+            // Điều khiển cả nhạc nền menu
+            if (enabled) {
+                playMenuMusic();
+            } else if (menuMusic != null) {
+                menuMusic.stop();
+            }
+
+            musicButton.setText(getMusicText());
+        });
+
+        soundButton.setOnAction(e -> {
+            SoundManager.setSoundEnabled(
+                    !SoundManager.isSoundEnabled()
+            );
+
+            soundButton.setText(getSoundText());
+        });
+
+        backButton.setOnAction(e -> showMenu());
+
+        VBox settingsBox = new VBox(
+                22,
+                title,
+                musicButton,
+                soundButton,
+                backButton
+        );
+
+        settingsBox.setAlignment(Pos.CENTER);
+
+        root.getChildren().add(settingsBox);
+
+        stage.setScene(new Scene(root, 1200, 800));
     }
+
+    private String getMusicText() {
+        return "MUSIC: "
+                + (SoundManager.isMusicEnabled() ? "ON" : "OFF");
+    }
+
+    private String getSoundText() {
+        return "SOUND EFFECTS: "
+                + (SoundManager.isSoundEnabled() ? "ON" : "OFF");
+    }
+
 
     private void startGame() {
 
         // dung hieu ung sanh cho
-        if (menuEffects != null) {
-            menuEffects.stop();
+        if (menuMusic != null) {
+            menuMusic.stop();
+            menuMusic.dispose();
+            menuMusic = null;
         }
 
         // Dừng nhạc sảnh chờ

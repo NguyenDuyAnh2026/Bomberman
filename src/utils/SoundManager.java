@@ -1,3 +1,4 @@
+
 package utils;
 
 import javafx.scene.media.AudioClip;
@@ -9,22 +10,27 @@ public final class SoundManager {
     private static MediaPlayer backgroundPlayer;
     private static AudioClip bombSound;
 
+    private static boolean musicEnabled = true;
+    private static boolean soundEnabled = true;
+
     private SoundManager() {
-        // Không cho tạo object SoundManager
     }
 
     // ================= BACKGROUND MUSIC =================
 
     public static void startBackgroundMusic() {
-        // Nếu nhạc đã được tạo thì chỉ cần phát tiếp
+        if (!musicEnabled) return;
+
         if (backgroundPlayer != null) {
-            if (backgroundPlayer.getStatus() != MediaPlayer.Status.PLAYING) {
+            if (backgroundPlayer.getStatus()
+                    != MediaPlayer.Status.PLAYING) {
                 backgroundPlayer.play();
             }
             return;
         }
 
-        var musicUrl = SoundManager.class.getResource("/sounds/music.mp3");
+        var musicUrl =
+                SoundManager.class.getResource("/sounds/music.mp3");
 
         if (musicUrl == null) {
             System.out.println("Cannot find background music!");
@@ -34,12 +40,8 @@ public final class SoundManager {
         Media media = new Media(musicUrl.toExternalForm());
         backgroundPlayer = new MediaPlayer(media);
 
-        // Lặp nhạc vô hạn
         backgroundPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-
-        // Âm lượng nhạc nền: 0.0 -> 1.0
         backgroundPlayer.setVolume(0.3);
-
         backgroundPlayer.play();
     }
 
@@ -51,11 +53,34 @@ public final class SoundManager {
         }
     }
 
-    // ================= BOMB SOUND =================
+    public static void setMusicEnabled(boolean enabled) {
+        musicEnabled = enabled;
+
+        if (!enabled) {
+            stopBackgroundMusic();
+        }
+    }
+
+    public static boolean isMusicEnabled() {
+        return musicEnabled;
+    }
+
+    // ================= SOUND EFFECTS =================
+
+    public static void setSoundEnabled(boolean enabled) {
+        soundEnabled = enabled;
+    }
+
+    public static boolean isSoundEnabled() {
+        return soundEnabled;
+    }
 
     public static void playBomb() {
+        if (!soundEnabled) return;
+
         if (bombSound == null) {
-            var soundUrl = SoundManager.class.getResource("/sounds/soundOfBom.wav");
+            var soundUrl =
+                    SoundManager.class.getResource("/sounds/soundOfBom.wav");
 
             if (soundUrl == null) {
                 System.out.println("Cannot find bomb sound!");
@@ -69,9 +94,11 @@ public final class SoundManager {
         bombSound.play();
     }
 
-    // Dành cho pickup sau này
     public static void playPickup() {
-        var soundUrl = SoundManager.class.getResource("/sounds/pickup.wav");
+        if (!soundEnabled) return;
+
+        var soundUrl =
+                SoundManager.class.getResource("/sounds/pickup.wav");
 
         if (soundUrl == null) {
             System.out.println("Cannot find pickup sound!");
