@@ -105,13 +105,6 @@ public class LightningStrike {
     public int getRow() {
         return row;
     }
-    public boolean isWarning() {
-        return state == State.WARNING;
-    }
-
-    public double getWarningProgress() {
-        return Math.min(timer / WARNING_TIME, 1.0);
-    }
     public State getState() {
         return state;
     }

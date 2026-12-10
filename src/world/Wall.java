@@ -4,7 +4,7 @@ package world;
 import javafx.scene.image.Image;
 import java.util.Random;
 
-public class Wall extends Tile {
+public class Wall {
 
     // Spring
     private static final Image[] SPRING_IMAGES = {
@@ -35,10 +35,6 @@ public class Wall extends Tile {
     };
 
     private static final Random random = new Random();
-
-    public Wall() {
-        super('#');
-    }
 
     private static Image loadImage(String path) {
         return new Image(Wall.class.getResourceAsStream(path));

@@ -1,6 +1,8 @@
 
 package entities;
 
+import java.io.InputStream;
+
 import javafx.scene.image.Image;
 import world.GameMap;
 
@@ -39,10 +41,7 @@ public class FinalBoss {
 
     private final Random random = new Random();
 
-    private Image[] idleFrames;
-    private Image[] summonFrames;
-    private Image[] tiredFrames;
-    private Image[] lightningFrames;
+    private BossSpriteSet sprites;
 
     private int animationIndex = 0;
 
@@ -52,73 +51,7 @@ public class FinalBoss {
     public FinalBoss(int col, int row) {
         this.col = col;
         this.row = row;
-        loadPhaseImages();
-    }
-
-    private Image loadImage(String path) {
-        var stream = getClass().getResourceAsStream(path);
-
-        if (stream == null) {
-            throw new RuntimeException(
-                    "Không tìm thấy ảnh: " + path
-            );
-        }
-
-        return new Image(stream);
-    }
-
-    private Image[] loadFrames(
-            String folder,
-            String prefix,
-            int count
-    ) {
-        Image[] frames = new Image[count];
-
-        for (int i = 0; i < count; i++) {
-            frames[i] = loadImage(
-                    folder + "/" + prefix + "_" + (i + 1) + ".png"
-            );
-        }
-
-        return frames;
-    }
-
-    private void loadPhaseImages() {
-        String folder;
-
-        switch (phase) {
-            case WATER:
-                folder = "/images/final_boss/water";
-                break;
-
-            case FIRE:
-                folder = "/images/final_boss/fire";
-                break;
-
-            default:
-                folder = "/images/final_boss/lightning";
-                break;
-        }
-
-        idleFrames = loadFrames(folder, "idle", 2);
-        summonFrames = loadFrames(folder, "summon", 2);
-
-        if (phase == Phase.FIRE || phase == Phase.LIGHTNING) {
-            tiredFrames = loadFrames(folder, "tired", 2);
-        } else {
-            tiredFrames = null;
-        }
-
-        if (phase == Phase.LIGHTNING) {
-            lightningFrames = loadFrames(
-                    folder, "cast_lightning", 2
-            );
-        } else {
-            lightningFrames = null;
-        }
-
-        animationIndex = 0;
-        animationTimer = 0;
+        sprites = BossSpriteSet.load(phase);
     }
 
     public void update(
@@ -174,7 +107,7 @@ public class FinalBoss {
             summonTimer -= dt;
 
             if (summonTimer <= 0 && state == State.IDLE) {
-                summonEnemies(map, enemies, playerCol, playerRow);
+                BossSpawnSystem.summonEnemies(col, row, random, map, enemies, playerCol, playerRow);
 
                 summonTimer = 5.0;
 
@@ -197,7 +130,7 @@ public class FinalBoss {
 
             if (lightningTimer <= 0) {
 
-                castLightning(map, lightningStrikes);
+                BossSpawnSystem.castLightning(col, row, random, map, lightningStrikes);
 
                 // Chỉ thay animation nếu boss không đang SUMMON
                 // hoặc TIRED
@@ -221,7 +154,7 @@ public class FinalBoss {
 
         if (!flameCastersSummoned) {
 
-            summonFlameCasters(enemies);
+            BossSpawnSystem.summonFlameCasters(col, row, enemies, summonedFlameCasters);
 
             flameCastersSummoned = true;
             waitingForFlameCasters = true;
@@ -257,127 +190,15 @@ public class FinalBoss {
         }
     }
 
-    private void summonFlameCasters(List<Enemy> enemies) {
-        summonedFlameCasters.clear();
 
-        for (int i = 0; i < 2; i++) {
-            int spawnCol = col - 1 + i * 4;
-            int spawnRow = row + 1;
 
-            FlameCaster caster = new FlameCaster(
-                    spawnCol,
-                    spawnRow
-            );
 
-            summonedFlameCasters.add(caster);
-            enemies.add(caster);
-        }
-    }
 
-    private void summonEnemies(
-            GameMap map,
-            List<Enemy> enemies,
-            int playerCol,
-            int playerRow
-    ) {
-        summonRandomEnemy(map, enemies, playerCol, playerRow);
-        summonRandomEnemy(map, enemies, playerCol, playerRow);
-    }
 
-    private void summonRandomEnemy(
-            GameMap map,
-            List<Enemy> enemies,
-            int playerCol,
-            int playerRow
-    ) {
-        int[] position = findSpawnPosition(
-                map, enemies, playerCol, playerRow
-        );
 
-        if (position == null) return;
 
-        if (random.nextBoolean()) {
-            enemies.add(new Enemy(position[0], position[1]));
-        } else {
-            enemies.add(
-                    new ChasingEnemy(position[0], position[1])
-            );
-        }
-    }
 
-    private int[] findSpawnPosition(
-            GameMap map,
-            List<Enemy> enemies,
-            int playerCol,
-            int playerRow
-    ) {
-        List<int[]> positions = new ArrayList<>();
 
-        for (int r = row - 2; r <= row + 4; r++) {
-            for (int c = col - 2; c <= col + 4; c++) {
-
-                if (c >= col && c < col + 3
-                        && r >= row && r < row + 3) {
-                    continue;
-                }
-
-                if (!map.isWalkable(c, r)) continue;
-
-                if (c == playerCol && r == playerRow) continue;
-
-                boolean occupied = false;
-
-                for (Enemy e : enemies) {
-                    if (!e.dying && e.col == c && e.row == r) {
-                        occupied = true;
-                        break;
-                    }
-                }
-
-                if (!occupied) {
-                    positions.add(new int[]{c, r});
-                }
-            }
-        }
-
-        if (positions.isEmpty()) return null;
-
-        return positions.get(
-                random.nextInt(positions.size())
-        );
-    }
-
-    private void castLightning(
-            GameMap map,
-            List<LightningStrike> lightningStrikes
-    ) {
-        List<int[]> positions = new ArrayList<>();
-
-        for (int r = 0; r < map.rows(); r++) {
-            for (int c = 0; c < map.cols(); c++) {
-
-                if (!map.isWalkable(c, r)) continue;
-
-                if (c >= col && c < col + 3
-                        && r >= row && r < row + 3) {
-                    continue;
-                }
-
-                positions.add(new int[]{c, r});
-            }
-        }
-
-        int count = Math.min(36, positions.size());
-
-        for (int i = 0; i < count; i++) {
-            int index = random.nextInt(positions.size());
-            int[] p = positions.remove(index);
-
-            lightningStrikes.add(
-                    new LightningStrike(p[0], p[1])
-            );
-        }
-    }
 
     private void updateAnimation(double dt) {
         Image[] frames = getFramesForCurrentState();
@@ -395,16 +216,16 @@ public class FinalBoss {
     private Image[] getFramesForCurrentState() {
         switch (state) {
             case SUMMON:
-                return summonFrames;
+                return sprites.summonFrames;
 
             case TIRED:
-                return tiredFrames;
+                return sprites.tiredFrames;
 
             case CAST_LIGHTNING:
-                return lightningFrames;
+                return sprites.lightningFrames;
 
             default:
-                return idleFrames;
+                return sprites.idleFrames;
         }
     }
 
@@ -451,14 +272,14 @@ public class FinalBoss {
 
         lightningTimer = 6.0;
 
-        loadPhaseImages();
+        sprites = BossSpriteSet.load(phase);
     }
 
     public Image getCurrentImage() {
         Image[] frames = getFramesForCurrentState();
 
         if (frames == null || frames.length == 0) {
-            return idleFrames[0];
+            return sprites.idleFrames[0];
         }
 
         return frames[animationIndex % frames.length];

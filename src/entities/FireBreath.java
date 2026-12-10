@@ -1,6 +1,8 @@
 
 package entities;
 
+import java.io.InputStream;
+
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import world.GameMap;
@@ -46,7 +48,7 @@ public class FireBreath {
             String path = "/images/fire_breath/"
                     + name + "_" + (i + 1) + ".png";
 
-            var stream = FireBreath.class
+            InputStream stream = FireBreath.class
                     .getResourceAsStream(path);
 
             if (stream == null) {

@@ -6,7 +6,7 @@ import javafx.scene.image.Image;
 public class Bomber extends MovingEntity {
 
     public int lives = 3;
-    public int maxBombs = 9999;
+    public int maxBombs = 2;
     public int flameRange = 2;
 
     public double moveSpeed = 0.2;

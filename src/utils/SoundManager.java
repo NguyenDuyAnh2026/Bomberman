@@ -29,7 +29,7 @@ public final class SoundManager {
             return;
         }
 
-        var musicUrl =
+        java.net.URL musicUrl =
                 SoundManager.class.getResource("/sounds/music.mp3");
 
         if (musicUrl == null) {
@@ -79,7 +79,7 @@ public final class SoundManager {
         if (!soundEnabled) return;
 
         if (bombSound == null) {
-            var soundUrl =
+            java.net.URL soundUrl =
                     SoundManager.class.getResource("/sounds/soundOfBom.wav");
 
             if (soundUrl == null) {
@@ -97,7 +97,7 @@ public final class SoundManager {
     public static void playPickup() {
         if (!soundEnabled) return;
 
-        var soundUrl =
+        java.net.URL soundUrl =
                 SoundManager.class.getResource("/sounds/pickup.wav");
 
         if (soundUrl == null) {

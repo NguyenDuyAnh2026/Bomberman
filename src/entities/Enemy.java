@@ -1,6 +1,8 @@
 
 package entities;
 
+import java.io.InputStream;
+
 import javafx.scene.image.Image;
 
 public class Enemy extends MovingEntity {
@@ -26,11 +28,8 @@ public class Enemy extends MovingEntity {
 
     private Animation activeAnimation;
 
-    public static final Image IMAGE =
-            loadImage("/images/enemy.png");
-
     protected static Image loadImage(String path) {
-        var stream = Enemy.class.getResourceAsStream(path);
+        InputStream stream = Enemy.class.getResourceAsStream(path);
 
         if (stream == null) {
             throw new IllegalStateException(

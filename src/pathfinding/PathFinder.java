@@ -42,7 +42,12 @@ public class PathFinder {
         List<int[]> path = new ArrayList<>();
 
         PriorityQueue<Node> open = new PriorityQueue<>(
-                Comparator.comparingInt(Node::f)
+                new Comparator<Node>() {
+                    @Override
+                    public int compare(Node first, Node second) {
+                        return first.f() - second.f();
+                    }
+                }
         );
 
         boolean[][] visited = new boolean[map.rows()][map.cols()];

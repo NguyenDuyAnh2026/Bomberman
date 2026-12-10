@@ -1,10 +1,12 @@
 
 package world;
 
+import java.io.InputStream;
+
 import javafx.scene.image.Image;
 import java.util.Random;
 
-public class Ground extends Tile {
+public class Ground {
 
     // Spring
     private static final Image[] SPRING_IMAGES = {
@@ -36,12 +38,8 @@ public class Ground extends Tile {
 
     private static final Random random = new Random();
 
-    public Ground() {
-        super('.');
-    }
-
     private static Image loadImage(String path) {
-        var stream = Ground.class.getResourceAsStream(path);
+        InputStream stream = Ground.class.getResourceAsStream(path);
         if (stream == null) {
             throw new IllegalStateException("Không tìm thấy ảnh resource: " + path);
         }
