@@ -4,7 +4,7 @@ public class GameMap {
 
     private final char[][] tiles;
 
-    private final int tileSize = 50;
+    private final int tileSize = 50;//pixel
     private final int season;
     private int portalC = -1;
     private int portalR = -1;

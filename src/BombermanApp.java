@@ -12,7 +12,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import javafx.stage.Stage;
+import javafx.stage.Stage; //Cửa sổ ứng dụng chính trong JavaFX chứa các Scene (màn hình/cảnh diễn) và hiển thị giao diện ra màn hình.
 import javafx.animation.AnimationTimer;
 import utils.SoundManager;
 import javafx.scene.layout.VBox;
@@ -56,8 +56,6 @@ public class BombermanApp extends Application {
         showMenu();
 
         stage.setTitle("Bomberman");
-        stage.setMinWidth(760);
-        stage.setMinHeight(580);
         stage.show();
     }
 
@@ -77,7 +75,7 @@ public class BombermanApp extends Application {
                     new Image(imageUrl.toExternalForm())
             );
 
-            bg.setPreserveRatio(false);
+            bg.setPreserveRatio(false); //ko giữ nguyên tỷ lệ chiều dài rộng của ảnh
             bg.fitWidthProperty().bind(root.widthProperty());
             bg.fitHeightProperty().bind(root.heightProperty());
 
@@ -106,8 +104,8 @@ public class BombermanApp extends Application {
         settings.setOnAction(e -> showSettings());
         exit.setOnAction(e -> Platform.exit());
 
-        VBox menu = new VBox(18, play, guide, settings, exit);
-        menu.setAlignment(Pos.CENTER);
+        VBox menu = new VBox(18, play, guide, settings, exit);//node theo chiều dọc
+        menu.setAlignment(Pos.CENTER);//
         menu.setPadding(new Insets(20));
         menu.setMaxWidth(340);
 

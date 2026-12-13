@@ -14,8 +14,8 @@ final class HudRenderer {
         return new Image(stream);
     }
     private static final Image HEART_ICON = loadIcon("/images/heart_icon.png");
-    private static final Image BOMB_ICON = loadIcon("/images/bom_icon2.png");
-    private static final Image FLAME_ICON = loadIcon("/images/flame_icon2.png");
+    private static final Image BOMB_ICON = loadIcon("/images/bom_icon.png");
+    private static final Image FLAME_ICON = loadIcon("/images/flame_icon.png");
     private static final Image ENEMY_ICON = loadIcon("/images/quai.png");
 
     static void draw(GraphicsContext g, GameManager game, world.GameMap map, double width, double height) {

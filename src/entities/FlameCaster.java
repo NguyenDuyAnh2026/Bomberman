@@ -25,10 +25,10 @@ public class FlameCaster extends Enemy {
         }
     }
     public enum State {
-        PATROL,
-        CHASE,
-        PREPARE,
-        ATTACK
+        PATROL,//tuần tra
+        CHASE,//đuổi theo
+        PREPARE,//đứng yên cb phun lửa
+        ATTACK//đang thực hiện đòn phun lửa
     }
 
     private State state = State.PATROL;

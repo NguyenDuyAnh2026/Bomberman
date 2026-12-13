@@ -6,7 +6,7 @@ import javafx.scene.image.Image;
 public class Animation {
 
     private final Image[] frames;
-    private final double frameDuration;
+    private final double frameDuration;// thời gian hiển thị mỗi frames
     private final boolean loop;
 
     private int currentFrame = 0;
