@@ -51,37 +51,22 @@ public class GameRenderer {
                 char tile = map.get(c, r);
 
                 if (tile == '.') {
-                    g.drawImage(
-                            map.getGroundImage(c, r),
-                            x, y, t, t
-                    );
+                    g.drawImage(map.getGroundImage(c, r), x, y, t, t);
                 }
 
                 if (tile == '#') {
-                    g.drawImage(
-                            map.getWallImage(c, r),
-                            x, y, t, t
-                    );
+                    g.drawImage(map.getWallImage(c, r), x, y, t, t);
                 }
 
                 if (tile == 'B') {
-                    g.drawImage(
-                            Brick.IMAGE,
-                            x, y, t, t
-                    );
+                    g.drawImage(Brick.IMAGE, x, y, t, t);
                 }
 
                 if (tile == 'O') {
                     if (game.getEnemies().isEmpty()) {
-                        g.drawImage(
-                                Portal.OPEN_IMAGE,
-                                x, y, t, t
-                        );
+                        g.drawImage(Portal.OPEN_IMAGE, x, y, t, t);
                     } else {
-                        g.drawImage(
-                                Portal.CLOSED_IMAGE,
-                                x, y, t, t
-                        );
+                        g.drawImage(Portal.CLOSED_IMAGE, x, y, t, t);
                     }
                 }
             }

@@ -38,6 +38,7 @@ public class GameManager {
         return score;
     }
 
+    // su lys khi mat mang
     private void loseLife() {
         player.lives--;
         score = Math.max(0, score - DEATH_PENALTY);
@@ -56,6 +57,7 @@ public class GameManager {
     private final List<Pickup> pickups = new ArrayList<>();
     private final List<LightningStrike> lightningStrikes =
             new ArrayList<>();
+
     private GameState state = GameState.PLAYING;
 
     private double bombCooldown = 0;
@@ -115,6 +117,7 @@ public class GameManager {
                 player, finalBoss, enemies, flames, lightningStrikes,
                 fireBreaths, fireDamageCooldown,
                 this::loseLife, this::resetPlayerPosition, this::addScore);
+
         fireDamageCooldown = combatResult.fireDamageCooldown;
         if (combatResult.gameOver) {
             state = GameState.LOST;
@@ -173,6 +176,7 @@ public class GameManager {
     public GameState getState() {
         return state;
     }
+
     public FinalBoss getFinalBoss() {
         return finalBoss;
     }

@@ -13,6 +13,7 @@ public final class PlayerMovementSystem {
     public static void update(double dt, GameMap map, Bomber player,
             InputHandler input, List<Bomb> bombs, FinalBoss finalBoss,
             List<Pickup> pickups) {
+
         // ===== DI CHUYỂN MƯỢT =====
 
         if (player.moveProgress < 1.0) {

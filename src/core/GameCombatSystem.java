@@ -56,7 +56,7 @@ final class GameCombatSystem {
         for (LightningStrike strike : strikes) {
             if (strike.shouldDamagePlayer() && player.col == strike.getCol()
                     && player.row == strike.getRow() && fireCooldown <= 0) {
-                player.lives--;
+                loseLife.run();
                 fireCooldown = 1.0;
                 resetPlayer.run();
                 if (player.lives <= 0) return new Result(fireCooldown, true);

@@ -1,4 +1,3 @@
-
 package utils;
 
 import javafx.scene.media.AudioClip;
@@ -7,18 +6,28 @@ import javafx.scene.media.MediaPlayer;
 
 public final class SoundManager {
 
-    private static MediaPlayer backgroundPlayer;
-    private static AudioClip bombSound;
+    private static final SoundManager INSTANCE = new SoundManager();
 
-    private static boolean musicEnabled = true;
-    private static boolean soundEnabled = true;
+    private MediaPlayer backgroundPlayer;
+    private AudioClip bombSound;
+
+    private boolean musicEnabled = true;
+    private boolean soundEnabled = true;
 
     private SoundManager() {
+    }
+
+    public static SoundManager getInstance() {
+        return INSTANCE;
     }
 
     // ================= BACKGROUND MUSIC =================
 
     public static void startBackgroundMusic() {
+        INSTANCE.startBackgroundMusicInternal();
+    }
+
+    private void startBackgroundMusicInternal() {
         if (!musicEnabled) return;
 
         if (backgroundPlayer != null) {
@@ -46,6 +55,10 @@ public final class SoundManager {
     }
 
     public static void stopBackgroundMusic() {
+        INSTANCE.stopBackgroundMusicInternal();
+    }
+
+    private void stopBackgroundMusicInternal() {
         if (backgroundPlayer != null) {
             backgroundPlayer.stop();
             backgroundPlayer.dispose();
@@ -54,28 +67,36 @@ public final class SoundManager {
     }
 
     public static void setMusicEnabled(boolean enabled) {
+        INSTANCE.setMusicEnabledInternal(enabled);
+    }
+
+    private void setMusicEnabledInternal(boolean enabled) {
         musicEnabled = enabled;
 
         if (!enabled) {
-            stopBackgroundMusic();
+            stopBackgroundMusicInternal();
         }
     }
 
     public static boolean isMusicEnabled() {
-        return musicEnabled;
+        return INSTANCE.musicEnabled;
     }
 
     // ================= SOUND EFFECTS =================
 
     public static void setSoundEnabled(boolean enabled) {
-        soundEnabled = enabled;
+        INSTANCE.soundEnabled = enabled;
     }
 
     public static boolean isSoundEnabled() {
-        return soundEnabled;
+        return INSTANCE.soundEnabled;
     }
 
     public static void playBomb() {
+        INSTANCE.playBombInternal();
+    }
+
+    private void playBombInternal() {
         if (!soundEnabled) return;
 
         if (bombSound == null) {
@@ -90,11 +111,14 @@ public final class SoundManager {
             bombSound = new AudioClip(soundUrl.toExternalForm());
             bombSound.setVolume(0.4);
         }
-
         bombSound.play();
     }
 
     public static void playPickup() {
+        INSTANCE.playPickupInternal();
+    }
+
+    private void playPickupInternal() {
         if (!soundEnabled) return;
 
         java.net.URL soundUrl =
