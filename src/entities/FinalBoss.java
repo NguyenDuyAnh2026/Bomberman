@@ -1,8 +1,6 @@
 
 package entities;
 
-import java.io.InputStream;
-
 import javafx.scene.image.Image;
 import world.GameMap;
 
@@ -144,7 +142,6 @@ public class FinalBoss {
                     animationTimer = 0;
                 }
 
-                // Đợt sét tiếp theo sau 0.8 - 2 giây
                 lightningTimer = 4.0 + random.nextDouble() * 1.2;
             }
         }
@@ -169,7 +166,7 @@ public class FinalBoss {
 
         if (!waitingForFlameCasters) return;
 
-        boolean stillAlive = false;
+        boolean stillAlive = false;//quái chết hết
 
         for (FlameCaster caster : summonedFlameCasters) {
             if (enemies.contains(caster)) {

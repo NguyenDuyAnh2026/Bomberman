@@ -121,7 +121,7 @@ public class PathFinder {
                 + Math.abs(r1 - r2);
     }
 
-    private static List<int[]> reconstructPath(Node node) {
+    private static List<int[]> reconstructPath(Node node) {//tìm thấy đích
 
         List<int[]> path = new ArrayList<>();
 
